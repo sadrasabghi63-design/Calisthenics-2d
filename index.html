@@ -1,0 +1,822 @@
+from pathlib import Path
+
+out = Path("/mnt/data/calisthenics_offline_app")
+out.mkdir(parents=True, exist_ok=True)
+
+files = {
+"index.html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Calisthenics Training Plan</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <p class="eyebrow">BODYWEIGHT TRAINING</p>
+      <h1>Calisthenics Plan</h1>
+      <p class="subtitle">Mobility · Strength · Body Control</p>
+      <div class="header-meta">
+        <span>2 DAYS</span><span>45 MIN / SESSION</span><span>BEGINNER</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="page-content" aria-live="polite">
+    <p class="loading">Loading workout plan…</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Move well. Build consistency. Progress gradually.</p>
+    <span>Offline workout planner</span>
+  </footer>
+</body>
+</html>
+""",
+
+"style.css": """* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #0f172a;
+  --card: #1e293b;
+  --card-soft: #263449;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --day-title: #fbbf24;
+  --green: #4ade80;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.55;
+}
+
+.site-header {
+  padding: 46px 20px 38px;
+  text-align: center;
+  background: linear-gradient(145deg, #172554, #0f172a 75%);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner,
+.page-content {
+  width: min(920px, calc(100% - 36px));
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(30px, 6vw, 44px);
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin: 12px 0 20px;
+  color: var(--muted);
+}
+
+.header-meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.header-meta span {
+  padding: 6px 11px;
+  border: 1px solid #0ea5e9;
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .6px;
+}
+
+.page-content {
+  padding: 30px 0 42px;
+}
+
+.day-card {
+  margin-bottom: 26px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 14%);
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.day-header h2 {
+  margin: 0 0 5px;
+  color: var(--day-title);
+  font-size: clamp(19px, 4vw, 24px);
+  line-height: 1.3;
+}
+
+.day-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.duration-pill {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  color: var(--accent);
+  background: #082f49;
+  border: 1px solid #075985;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workout-section {
+  margin-top: 24px;
+}
+
+.section-heading {
+  margin: 0 0 13px;
+  padding: 2px 0 2px 12px;
+  border-left: 4px solid var(--accent);
+  font-size: 17px;
+}
+
+.section-heading.warm-up {
+  border-color: var(--green);
+}
+
+.section-heading.mobility {
+  border-color: #a78bfa;
+}
+
+.section-heading.strength {
+  border-color: var(--accent);
+}
+
+.section-heading.cool-down {
+  border-color: #f472b6;
+}
+
+.section-time {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 7px;
+  white-space: nowrap;
+}
+
+.exercise-list {
+  display: grid;
+  gap: 9px;
+}
+
+.exercise-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color .15s ease, opacity .15s ease;
+}
+
+.exercise-row:hover {
+  border-color: #0ea5e9;
+}
+
+.exercise-row.is-complete {
+  opacity: .55;
+}
+
+.exercise-row.is-complete .exercise-name {
+  text-decoration: line-through;
+}
+
+.exercise-check {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.exercise-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.exercise-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.exercise-detail {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.exercise-rest {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.progress-area {
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.progress-track {
+  height: 7px;
+  overflow: hidden;
+  background: var(--background);
+  border-radius: 999px;
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--green);
+  border-radius: inherit;
+  transition: width .2s ease;
+}
+
+.reset-button {
+  display: block;
+  margin: 13px 0 0 auto;
+  padding: 7px 11px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.reset-button:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.site-footer {
+  padding: 24px 16px 30px;
+  color: var(--muted);
+  text-align: center;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.site-footer p {
+  margin: 0 0 5px;
+  color: var(--text);
+}
+
+.loading {
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .site-header {
+    padding: 34px 16px 29px;
+  }
+
+  .header-inner,
+  .page-content {
+    width: min(100% - 24px, 920px);
+  }
+
+  .page-content {
+    padding-top: 18px;
+  }
+
+  .day-card {
+    padding: 16px 13px;
+    margin-bottom: 17px;
+    border-radius: 12px;
+  }
+
+  .day-header {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 17px;
+  }
+
+  .duration-pill {
+    align-self: flex-start;
+  }
+
+  .workout-section {
+    margin-top: 20px;
+  }
+
+  .section-heading {
+    font-size: 15px;
+  }
+
+  .exercise-row {
+    gap: 9px;
+    padding: 11px 9px;
+  }
+
+  .exercise-name {
+    font-size: 13px;
+  }
+
+  .exercise-detail {
+    font-size: 11px;
+  }
+
+  .exercise-rest {
+    max-width: 76px;
+    white-space: normal;
+    font-size: 10px;
+  }
+
+  .section-time {
+    display: block;
+    margin: 2px 0 0;
+  }
+}
+""",
+
+"script.js": """/*
+  Offline Calisthenics Workout Plan
+  All workout content is stored locally in this file.
+*/
+
+const workoutProgram = [
+  {
+    id: "day-1",
+    title: "Day 1 – Upper Body, Shoulders & Spine",
+    focus: "Shoulder mobility, upper-body strength and spinal control",
+    duration: "45 min",
+    sections: [
+      {
+        title: "Warm-Up",
+        type: "warm-up",
+        duration: "8 min",
+        exercises: [
+          {
+            name: "Wrist Circles",
+            detail: "30 sec each direction",
+            rest: "No rest"
+          },
+          {
+            name: "Shoulder Rolls",
+            detail: "30 sec forward + 30 sec backward",
+            rest: "No rest"
+          },
+          {
+            name: "Arm Circles",
+            detail: "30 sec each direction",
+            rest: "No rest"
+          },
+          {
+            name: "Wall Slides",
+            detail: "2 × 10 reps",
+            rest: "20 sec between sets"
+          },
+          {
+            name: "Cat-Cow",
+            detail: "2 × 10 slow reps",
+            rest: "20 sec between sets"
+          },
+          {
+            name: "Thoracic Rotations",
+            detail: "2 × 8 reps each side",
+            rest: "20 sec between sets"
+          }
+        ]
+      },
+      {
+        title: "Strength",
+        type: "strength",
+        duration: "28 min",
+        exercises: [
+          {
+            name: "Knee Push-Ups",
+            detail: "3 × 5 reps",
+            rest: "60 sec between sets"
+          },
+          {
+            name: "Resistance Band Rows",
+            detail: "3 × 12 reps",
+            rest: "60 sec between sets"
+          },
+          {
+            name: "Scapular Push-Ups",
+            detail: "2 × 10 reps",
+            rest: "45 sec between sets"
+          },
+          {
+            name: "Dead Bug",
+            detail: "2 × 10 reps (5 each side)",
+            rest: "45 sec between sets"
+          },
+          {
+            name: "Plank",
+            detail: "3 × 20 sec hold",
+            rest: "45 sec between sets"
+          }
+        ]
+      },
+      {
+        title: "Cool-Down",
+        type: "cool-down",
+        duration: "9 min",
+        exercises: [
+          {
+            name: "Chest & Back Stretch",
+            detail: "2 × 30 sec each side",
+            rest: "No rest"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "day-2",
+    title: "Day 2 – Lower Body, Hips & Ankles",
+    focus: "Hip mobility, ankle movement, leg strength and balance",
+    duration: "45 min",
+    sections: [
+      {
+        title: "Warm-Up",
+        type: "warm-up",
+        duration: "8 min",
+        exercises: [
+          {
+            name: "Ankle Circles",
+            detail: "30 sec each direction, each ankle",
+            rest: "No rest"
+          },
+          {
+            name: "Ankle Rocks",
+            detail: "2 × 10 reps",
+            rest: "20 sec between sets"
+          },
+          {
+            name: "Hip Circles",
+            detail: "30 sec each direction",
+            rest: "No rest"
+          },
+          {
+            name: "Leg Swings",
+            detail: "2 × 10 each leg (front + side)",
+            rest: "20 sec between sets"
+          },
+          {
+            name: "Deep Squat Hold",
+            detail: "2 × 30 sec",
+            rest: "20 sec between sets"
+          },
+          {
+            name: "90/90 Hip Switches",
+            detail: "2 × 8 reps each side",
+            rest: "20 sec between sets"
+          }
+        ]
+      },
+      {
+        title: "Strength",
+        type: "strength",
+        duration: "28 min",
+        exercises: [
+          {
+            name: "Bodyweight Squats",
+            detail: "3 × 12 reps",
+            rest: "60 sec between sets"
+          },
+          {
+            name: "Reverse Lunges",
+            detail: "2 × 8 reps each leg",
+            rest: "60 sec between sets"
+          },
+          {
+            name: "Glute Bridges",
+            detail: "3 × 12 reps",
+            rest: "45 sec between sets"
+          },
+          {
+            name: "Bird Dog",
+            detail: "2 × 10 reps (5 each side)",
+            rest: "45 sec between sets"
+          },
+          {
+            name: "Calf Raises",
+            detail: "2 × 15 reps",
+            rest: "45 sec between sets"
+          }
+        ]
+      },
+      {
+        title: "Cool-Down",
+        type: "cool-down",
+        duration: "9 min",
+        exercises: [
+          {
+            name: "Hamstring & Hip Flexor Stretch",
+            detail: "2 × 30 sec each side",
+            rest: "No rest"
+          }
+        ]
+      }
+    ]
+  }
+];
+
+function createExercise(exercise, exerciseId) {
+  const row = document.createElement("div");
+  row.className = "exercise-row";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "exercise-check";
+  checkbox.id = exerciseId;
+  checkbox.setAttribute("aria-label", `Mark ${exercise.name} complete`);
+
+  const copy = document.createElement("label");
+  copy.className = "exercise-copy";
+  copy.htmlFor = exerciseId;
+
+  const name = document.createElement("span");
+  name.className = "exercise-name";
+  name.textContent = exercise.name;
+
+  const detail = document.createElement("span");
+  detail.className = "exercise-detail";
+  detail.textContent = exercise.detail;
+
+  const rest = document.createElement("span");
+  rest.className = "exercise-rest";
+  rest.textContent = exercise.rest;
+
+  copy.append(name, detail);
+  row.append(checkbox, copy, rest);
+
+  checkbox.addEventListener("change", () => {
+    row.classList.toggle("is-complete", checkbox.checked);
+    updateProgress(row.closest(".day-card"));
+  });
+
+  return row;
+}
+
+function updateProgress(dayCard) {
+  const checkboxes = [...dayCard.querySelectorAll(".exercise-check")];
+  const completed = checkboxes.filter((checkbox) => checkbox.checked).length;
+  const total = checkboxes.length;
+  const percentage = total ? (completed / total) * 100 : 0;
+
+  dayCard.querySelector(".progress-count").textContent =
+    `${completed} / ${total} completed`;
+  dayCard.querySelector(".progress-fill").style.width = `${percentage}%`;
+}
+
+function createDayCard(day) {
+  const card = document.createElement("article");
+  card.className = "day-card";
+  card.id = day.id;
+
+  const header = document.createElement("div");
+  header.className = "day-header";
+
+  const headingGroup = document.createElement("div");
+  const title = document.createElement("h2");
+  title.textContent = day.title;
+
+  const focus = document.createElement("p");
+  focus.textContent = day.focus;
+
+  headingGroup.append(title, focus);
+
+  const duration = document.createElement("span");
+  duration.className = "duration-pill";
+  duration.textContent = day.duration;
+
+  header.append(headingGroup, duration);
+  card.append(header);
+
+  let exerciseNumber = 0;
+
+  day.sections.forEach((section) => {
+    const sectionElement = document.createElement("section");
+    sectionElement.className = "workout-section";
+
+    const sectionTitle = document.createElement("h3");
+    sectionTitle.className = `section-heading ${section.type}`;
+    sectionTitle.append(document.createTextNode(section.title));
+
+    const sectionTime = document.createElement("span");
+    sectionTime.className = "section-time";
+    sectionTime.textContent = section.duration;
+    sectionTitle.append(sectionTime);
+
+    const list = document.createElement("div");
+    list.className = "exercise-list";
+
+    section.exercises.forEach((exercise) => {
+      exerciseNumber += 1;
+      const exerciseId = `${day.id}-exercise-${exerciseNumber}`;
+      list.append(createExercise(exercise, exerciseId));
+    });
+
+    sectionElement.append(sectionTitle, list);
+    card.append(sectionElement);
+  });
+
+  const progress = document.createElement("div");
+  progress.className = "progress-area";
+
+  const labels = document.createElement("div");
+  labels.className = "progress-labels";
+
+  const progressTitle = document.createElement("span");
+  progressTitle.textContent = "Workout progress";
+
+  const progressCount = document.createElement("span");
+  progressCount.className = "progress-count";
+  progressCount.textContent = "0 / 0 completed";
+
+  labels.append(progressTitle, progressCount);
+
+  const track = document.createElement("div");
+  track.className = "progress-track";
+  track.setAttribute("role", "progressbar");
+  track.setAttribute("aria-label", `${day.title} completion`);
+  track.setAttribute("aria-valuemin", "0");
+  track.setAttribute("aria-valuemax", "100");
+
+  const fill = document.createElement("div");
+  fill.className = "progress-fill";
+  track.append(fill);
+
+  const reset = document.createElement("button");
+  reset.className = "reset-button";
+  reset.type = "button";
+  reset.textContent = "Reset checkboxes";
+  reset.addEventListener("click", () => {
+    card.querySelectorAll(".exercise-check").forEach((checkbox) => {
+      checkbox.checked = false;
+      checkbox.closest(".exercise-row").classList.remove("is-complete");
+    });
+    updateProgress(card);
+  });
+
+  progress.append(labels, track, reset);
+  card.append(progress);
+
+  return card;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const app = document.getElementById("app");
+  app.replaceChildren();
+
+  workoutProgram.forEach((day) => {
+    app.append(createDayCard(day));
+  });
+
+  document.querySelectorAll(".day-card").forEach(updateProgress);
+});
+""",
+
+"README.md": """# Offline Calisthenics Workout App
+
+A beginner-friendly, two-day calisthenics plan focused on mobility, joint movement, flexibility, body control and general physical activity.
+
+The app uses only plain HTML, CSS and JavaScript. It does not need an internet connection, external libraries, a server, a package manager or a build step.
+
+## File structure
+
+```text
+calisthenics-offline-app/
+├── index.html
+├── style.css
+├── script.js
+└── README.md
+```
+
+Keep all four files in the same folder. The filenames must remain exactly as shown.
+
+## Features
+
+- Two beginner-friendly 45-minute workout sessions.
+- Exercises grouped into Warm-Up, Strength and Cool-Down.
+- English exercise names, sets, reps, durations and rest periods.
+- Checkboxes to mark exercises as completed.
+- Per-day progress bars.
+- Reset button for each workout day.
+- Responsive layout for phones, tablets and desktop screens.
+- Dark theme with no external assets or dependencies.
+- Works offline directly from the local file system.
+- Progress is temporary: refreshing the page resets the checkboxes.
+
+## How to use offline
+
+1. Create a folder on your computer or phone named `calisthenics-offline-app`.
+2. Save `index.html`, `style.css`, `script.js` and `README.md` inside that folder.
+3. Make sure all three app files (`index.html`, `style.css` and `script.js`) are in the same folder.
+4. Open the folder in your file manager.
+5. Double-click `index.html`, or tap it and choose Google Chrome or another browser.
+6. Select the workout day and tick each exercise as you complete it.
+7. Use **Reset checkboxes** to clear the completion marks for that day.
+
+No internet connection is required. Do not move `style.css` or `script.js` away from `index.html`, because the page loads them using relative file paths.
+
+## Workout overview
+
+### Day 1 – Upper Body, Shoulders & Spine
+
+Focus: shoulder mobility, upper-body strength and spinal control.
+
+| Section | Time |
+|---|---:|
+| Warm-Up | 8 min |
+| Strength | 28 min |
+| Cool-Down | 9 min |
+| **Total** | **45 min** |
+
+### Day 2 – Lower Body, Hips & Ankles
+
+Focus: hip mobility, ankle movement, leg strength and balance.
+
+| Section | Time |
+|---|---:|
+| Warm-Up | 8 min |
+| Strength | 28 min |
+| Cool-Down | 9 min |
+| **Total** | **45 min** |
+
+## Exercise tracking
+
+The checkboxes and progress bars are handled in the browser using JavaScript. The app does not send data anywhere and does not save workout completion between page reloads.
+
+## Safety and pacing
+
+- Move in a controlled, comfortable range of motion.
+- Keep the warm-up gentle and do not force stretches.
+- Rest for the listed periods between sets.
+- Stop an exercise if it causes pain, dizziness or unusual discomfort.
+- The 8 / 28 / 9 minute section timings are workout time allocations. Adjust transitions and pacing to stay within the 45-minute session.
+- The resistance band should be anchored securely and used with controlled movement.
+
+Enjoy your training!
+"""
+}
+
+for filename, content in files.items():
+    (out / filename).write_text(content, encoding="utf-8")
+
+print("Created files:")
+for filename in files:
+    path = out / filename
+    print(f"{filename}: {path.stat().st_size} bytes")
